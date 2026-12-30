@@ -1,5 +1,5 @@
 // World model: robot membayangkan banyak jalur, membuang yang menabrak, lalu menjalankan yang terbaik.
-import { T, W, panggung, lempeng, kotak, silinder, batang, bahan, tombol, campur, jepit, halus, tenang } from './alat.js';
+import { T, W, panggung, lempeng, kotak, silinder, batang, bahan, tombol, campur, jepit, halus, tenang } from './alat.js'; import { bunyi, dengung } from './suara.js';
 const L = .2, HALANG = [[.15, -.35, .62], [1.75, -1.35, .62]], RUANG = [-3.15, 3.15, -2.15, .72], JUMLAH = 40;
 const bez = (p, t) => { const u = 1 - t; return [0, 1].map(k => u ** 3 * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t ** 3 * p[3][k]); };
 export function rencanakan(a, b, acak = Math.random) {   // tembakan acak: jalur Bezier dinilai dari panjang dan tabrakan
@@ -21,15 +21,15 @@ export default function (slide) {
   const q = tombol(slide, `<div class="kotakdata"><p class="hasil">Click the floor to send the robot there.</p></div>`), hasil = q('.hasil'); let t = 0, r, arah = 0;
   const pasang = (g, f) => { const i = jepit(f * 32, 0, 31.99), k = Math.floor(i), a = r.pilih.t[k], b = r.pilih.t[k + 1], z = Math.atan2(b[1] - a[1], b[0] - a[0]); g.position.set(campur(a[0], b[0], i - k), campur(a[1], b[1], i - k), L); return z; };
   function pergi(x, y) {
-    if (r && t < 99) return; const b = [jepit(x, RUANG[0] + .3, RUANG[1] - .3), jepit(y, RUANG[2] + .2, RUANG[3] - .1)]; if (HALANG.some(([u, v, s]) => Math.hypot(b[0] - u, b[1] - v) < s + .1)) { hasil.textContent = 'Something is standing there. Pick a free spot.'; return; }
-    const n = rencanakan([R.position.x, R.position.y], b); if (!n.pilih) { hasil.textContent = 'Every imagined path hit something. Try another spot.'; return; }
-    r = n; t = 0; hasil.textContent = 'Imagining…'; jalur.splice(0).forEach(o => { A.remove(o); o.geometry.dispose(); }); r.semua.forEach(j => { const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(j.t.map(p => new T.Vector3(...p, L + .02))), 32, .013, 5), j.nabrak ? wBuruk : wBaik); o.visible = false; A.add(o); jalur.push(o); });
+    if (r && t < 99) return; const b = [jepit(x, RUANG[0] + .3, RUANG[1] - .3), jepit(y, RUANG[2] + .2, RUANG[3] - .1)]; if (HALANG.some(([u, v, s]) => Math.hypot(b[0] - u, b[1] - v) < s + .1)) { bunyi('tolak', { kuat: .7 }); hasil.textContent = 'Something is standing there. Pick a free spot.'; return; }
+    const n = rencanakan([R.position.x, R.position.y], b); if (!n.pilih) { bunyi('tolak', { kuat: .7 }); hasil.textContent = 'Every imagined path hit something. Try another spot.'; return; }
+    r = n; t = 0; bunyi('kartu', { kuat: .5, acak: 0 }); hasil.textContent = 'Imagining…'; jalur.splice(0).forEach(o => { A.remove(o); o.geometry.dispose(); }); r.semua.forEach(j => { const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(j.t.map(p => new T.Vector3(...p, L + .02))), 32, .013, 5), j.nabrak ? wBuruk : wBaik); o.visible = false; A.add(o); jalur.push(o); });
   }
   return Object.assign(d, { sasaran: () => [lantai], klik(h) { const p = A.worldToLocal(h.point.clone()); pergi(p.x, p.y); }, masuk() { if (!r) setTimeout(() => r || pergi(2.5, .2), tenang ? 0 : 900); }, tiap(dt) {
     if (!r || t >= 99) return; t += dt; const lama = r.pilih.n / 1.5, jalan = jepit((t - 2.6) / lama, 0, 1);
     jalur.forEach((o, i) => { o.visible = t > i * .035 && t < 2.2; }); if (t > 1.6 && hasil.textContent === 'Imagining…') hasil.innerHTML = `Imagined <b>${JUMLAH}</b> paths. <b>${r.gagal}</b> hit something. Took the shortest safe one.`;
     titik.forEach((o, i) => { const f = (i + .5) / titik.length, k = r.pilih.t[Math.round(f * 32)]; o.visible = t > 1.8 && f > jalan; o.position.x = k[0]; o.position.y = k[1]; });
     hantu.forEach((g, i) => { const f = [.4, .72, 1][i]; g.visible = t > 2 && jalan < f - .12; if (g.visible) g.rotation.z = pasang(g, f); });
-    if (t > 2.6) { const z = pasang(R, halus(jalan)); let b = z - R.rotation.z; b -= 2 * Math.PI * Math.round(b / (2 * Math.PI)); R.rotation.z += b * Math.min(1, dt * 7); if (jalan >= 1) t = 99; }
+    if (t > 2.6) { const cepat = 4 * jalan * (1 - jalan); dengung('motor', .1 + .16 * cepat, .7 + .5 * cepat, R.position.x * .2); const z = pasang(R, halus(jalan)); let b = z - R.rotation.z; b -= 2 * Math.PI * Math.round(b / (2 * Math.PI)); R.rotation.z += b * Math.min(1, dt * 7); if (jalan >= 1) { t = 99; bunyi('taruh', { kuat: .6, pan: R.position.x * .2 }); } }
   } });
 }

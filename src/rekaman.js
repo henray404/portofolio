@@ -1,0 +1,27 @@
+// Rekaman ditanam di bundel terpisah supaya tetap jalan lewat file:// dan tidak menahan halaman.
+import air from '../suara/air.mp3';
+import alarm from '../suara/alarm.mp3';
+import batuk1 from '../suara/batuk1.mp3';
+import batuk2 from '../suara/batuk2.mp3';
+import batuk3 from '../suara/batuk3.mp3';
+import cebur1 from '../suara/cebur1.mp3';
+import cebur2 from '../suara/cebur2.mp3';
+import cebur3 from '../suara/cebur3.mp3';
+import irisan from '../suara/irisan.mp3';
+import kartu from '../suara/kartu.mp3';
+import ketemu from '../suara/ketemu.mp3';
+import klik from '../suara/klik.mp3';
+import kotak from '../suara/kotak.mp3';
+import lepas from '../suara/lepas.mp3';
+import loncat from '../suara/loncat.mp3';
+import mik from '../suara/mik.mp3';
+import motor from '../suara/motor.mp3';
+import pasang from '../suara/pasang.mp3';
+import pena from '../suara/pena.mp3';
+import piala from '../suara/piala.mp3';
+import pindai from '../suara/pindai.mp3';
+import pintu from '../suara/pintu.mp3';
+import ratchet from '../suara/ratchet.mp3';
+import taruh from '../suara/taruh.mp3';
+import tolak from '../suara/tolak.mp3';
+globalThis.REKAMAN = { air, alarm, batuk1, batuk2, batuk3, cebur1, cebur2, cebur3, irisan, kartu, ketemu, klik, kotak, lepas, loncat, mik, motor, pasang, pena, piala, pindai, pintu, ratchet, taruh, tolak };

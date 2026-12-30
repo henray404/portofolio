@@ -1,5 +1,5 @@
 // EEG: daya irama mu di kulit kepala. Menggerakkan tangan menurunkan daya di sisi otak yang berlawanan (ERD).
-import { T, W, panggung, silinder, bola, batang, kotak, bahan, tombol, campur } from './alat.js';
+import { T, W, panggung, silinder, bola, batang, kotak, bahan, tombol, campur } from './alat.js'; import { bunyi } from './suara.js';
 const R = 2, K = R * .82, C3 = [-.5 * K, 0], C4 = [.5 * K, 0], DALAM = [[...C3, .85, .36], [...C4, .85, .36], [-.35, -1.1, .4, .42], [.45, -1.15, .34, .4], [0, .9, .16, .5]];
 const TITIK = [[-.31, .95], [.31, .95], [-.81, .59], [-.4, .5], [0, .5], [.4, .5], [.81, .59], [-1, 0], [-.5, 0], [0, 0], [.5, 0], [1, 0], [-.81, -.59], [-.4, -.5], [0, -.5], [.4, -.5], [.81, -.59], [-.31, -.95], [.31, -.95]];
 export default function (slide) {
@@ -15,7 +15,7 @@ export default function (slide) {
   const muka = new T.Mesh(g, m); muka.castShadow = muka.receiveShadow = true; A.add(muka);
   const jarum = TITIK.map(([x, y], i) => { const o = new T.Group(); o.add(batang([0, 0, 0], [0, 0, .42], .016, W.tua), bola([0, 0, .46], .085, i === 8 || i === 10 ? bahan(W.putih) : W.hitam)); o.position.set(x * K, y * K, 0); A.add(o); return o; });
   const q = tombol(slide, `<canvas class="gelombang" width="680" height="150"></canvas><div class="pilihan"><button data-g="rest" class="pilih">Rest</button><button data-g="left">Move left hand</button><button data-g="right">Move right hand</button></div>`), c = slide.querySelector('.gelombang').getContext('2d'), jejak = [[], []];
-  slide.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { slide.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('pilih', x === b)); tuju[0] = b.dataset.g === 'right' ? .22 : 1; tuju[1] = b.dataset.g === 'left' ? .22 : 1; }; });
+  slide.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { bunyi('pena', { kuat: .6, pan: { left: .5, right: -.5 }[b.dataset.g] ?? 0, laju: b.dataset.g === 'rest' ? .9 : 1.1 }); slide.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('pilih', x === b)); tuju[0] = b.dataset.g === 'right' ? .22 : 1; tuju[1] = b.dataset.g === 'left' ? .22 : 1; }; });
   return Object.assign(d, { tiap(dt) {
     t += dt; for (const i of [0, 1]) daya[i] = campur(daya[i], tuju[i], 1 - Math.exp(-dt * 4));
     for (let n = 0; n < p.length; n += 3) p[n + 2] = tinggi(p[n], p[n + 1]); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); jarum.forEach(o => { o.position.z = tinggi(o.position.x, o.position.y); });

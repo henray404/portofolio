@@ -1,5 +1,5 @@
 // TB-Vector: orang batuk, gelombangnya sampai ke empat mikrofon pada waktu berbeda, selisihnya jadi arah.
-import { T, W, panggung, lempeng, kotak, silinder, bola, tanaman, batang, bahan, tembus, tombol, campur, jepit, halus, tenang } from './alat.js';
+import { T, W, panggung, lempeng, kotak, silinder, bola, tanaman, batang, bahan, tembus, tombol, campur, jepit, halus, tenang } from './alat.js'; import { bunyi } from './suara.js';
 const L = .2, M = [-2.35, -1.55], JARI = .032, SUARA = 343, LANGKAH = 1 / 64000;   // susunan mikrofon 64 mm, 16 kHz dengan sisipan 4x
 export function hitung(benar, acak = Math.random) {   // arah datang dari selisih waktu tiba, kuadrat terkecil
   const mik = [45, 135, 225, 315].map(a => [JARI * Math.cos(a * Math.PI / 180), JARI * Math.sin(a * Math.PI / 180)]), u = [Math.cos(benar), Math.sin(benar)];
@@ -26,7 +26,7 @@ export default function (slide) {
   const q = tombol(slide, `<div class="kotakdata"><div class="mik">${[1, 2, 3, 4].map(i => `<span>Mic ${i}<i></i><em>·</em></span>`).join('')}</div><p class="hasil">Click a person to make them cough.</p></div>`), baris = [...slide.querySelectorAll('.mik span')], hasil = q('.hasil');
   let kini, t = 0, h, jarak, dari = 0, tujuan = 0;
   function batuk(g) {
-    kini = g; t = 0; const dx = g.position.x - M[0], dy = g.position.y - M[1]; jarak = Math.hypot(dx, dy); g.userData.benar = Math.atan2(dy, dx); h = hitung(g.userData.benar); dari = tujuan; tujuan = h.arah;
+    kini = g; t = 0; const no = orang.indexOf(g); bunyi('batuk' + (1 + no % 3), { kuat: .8, laju: .92 + no * .035, pan: g.position.x * .22, jeda: .2, acak: .02 }); const dx = g.position.x - M[0], dy = g.position.y - M[1]; jarak = Math.hypot(dx, dy); g.userData.benar = Math.atan2(dy, dx); h = hitung(g.userData.benar); dari = tujuan; tujuan = h.arah;
     baris.forEach(b => { b.children[0].style.width = 0; b.children[1].textContent = '·'; }); hasil.textContent = 'Listening…';
   }
   Object.assign(d, { sasaran: () => orang, klik: k => batuk(k.object.userData.orang), masuk() { if (!kini) setTimeout(() => kini || batuk(orang[1]), tenang ? 0 : 900); },
@@ -35,8 +35,8 @@ export default function (slide) {
       for (const g of orang) { const n = g === kini, u = g.userData; u.m.color.lerp(n ? new T.Color(W.merah) : u.warna, .15); u.badan.rotation.x = n && t < 1 ? Math.sin(t * 18) * .16 * (1 - t) : 0; }
       ombak.forEach((o, i) => { const r = Math.max(.01, (t - i * .28) * 3.2); o.position.set(kini.position.x, kini.position.y, L + 1.4); o.scale.setScalar(r); o.material.opacity = r > .02 ? Math.max(0, .75 - r / (jarak + 1.2)) : 0; });
       const urut = [...h.tiba].map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]);
-      urut.forEach(([us, i], k) => { const p = jepit((t - tiba - k * .16) / .2, 0, 1); mik[i].material.emissiveIntensity = p * (t < tiba + 3 ? 2.2 : .6); if (p > 0 && baris[i].children[1].textContent === '·') { baris[i].children[0].style.width = 6 + us / 190 * 74 + 'px'; baris[i].children[1].textContent = `+${Math.round(us)} µs`; } });
+      urut.forEach(([us, i], k) => { const p = jepit((t - tiba - k * .16) / .2, 0, 1); mik[i].material.emissiveIntensity = p * (t < tiba + 3 ? 2.2 : .6); if (p > 0 && baris[i].children[1].textContent === '·') { baris[i].children[0].style.width = 6 + us / 190 * 74 + 'px'; baris[i].children[1].textContent = `+${Math.round(us)} µs`; bunyi('mik', { kuat: .4, laju: 1 + k * .12, pan: -.5, acak: 0 }); } });
       const p = halus(jepit((t - tiba - .8) / .7, 0, 1)); let b = tujuan - dari; b -= 2 * Math.PI * Math.round(b / (2 * Math.PI)); sinar.rotation.z = dari + b * p; sinar.scale.setScalar(campur(sinar.scale.x, jarak + .3, .1)); sinar.material.opacity = t > tiba + .7 ? .42 : sinar.material.opacity * .9;
-      if (p === 1 && hasil.textContent === 'Listening…') hasil.innerHTML = `Heard from <b>${Math.round(D(h.arah))}°</b>. Real angle ${Math.round(D(kini.userData.benar))}°.`;
+      if (p === 1 && hasil.textContent === 'Listening…') bunyi('ketemu', { kuat: .5, acak: 0, pan: kini.position.x * .15 }), hasil.innerHTML = `Heard from <b>${Math.round(D(h.arah))}°</b>. Real angle ${Math.round(D(kini.userData.benar))}°.`;
     } }); return d;
 }

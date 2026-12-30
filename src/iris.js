@@ -1,5 +1,5 @@
 // X-ray ke CT: dua film datar, volume dibangun irisan demi irisan, lalu satu irisan bisa dipilih.
-import { T, W, panggung, kotak, silinder, batang, pipa, bahan, tembus, tombol, jepit, halus, campur, tenang } from './alat.js';
+import { T, W, panggung, kotak, silinder, batang, pipa, bahan, tembus, tombol, jepit, halus, campur, tenang } from './alat.js'; import { bunyi, dengung } from './suara.js';
 const N = 15, Z0 = 1.95, H = 1.25;
 export function tepi(sisi, z, n = 56) {   // garis luar satu paru pada ketinggian z (-1.25 sampai 1.25)
   const t = (z / H + 1) / 2, r = Math.sqrt(Math.max(0, 1 - Math.abs(z / H) ** (z < 0 ? 3.2 : 2))), a = .62 * (1 - .52 * t ** 1.7) * r, b = .8 * (1 - .42 * t ** 1.8) * r;
@@ -24,14 +24,14 @@ export default function (slide) {
   const pindai = new T.Mesh(new T.PlaneGeometry(2 * X, 2 * Y), tembus(W.kuning, .35)); A.add(pindai);
   const sorot = [[[-1.2, 2.7], [1.2, 2.7], [X, Y], [-X, Y]], [[2.9, -1.2], [2.9, 1.2], [X, Y], [X, -Y]]].map(p => { const o = new T.Mesh(new T.ShapeGeometry(new T.Shape(p.map(q => new T.Vector2(...q)))), tembus(W.kuning, .16)); A.add(o); return o; });
   const q = tombol(slide, `<canvas class="ct" width="320" height="240"></canvas><div class="geser"><label>Slice <b>9</b> of ${N}<input type="range" min="1" max="${N}" value="9"></label><button data-ulang>Rebuild</button></div>`), c = slide.querySelector('.ct').getContext('2d'), masukan = q('input');
-  let pilih = 8, t = tenang ? 99 : 0;
+  let pilih = 8, t = tenang ? 99 : 0, jadi = N;
   function lukis() {   // penampang yang dipilih, digambar seperti jendela CT
     c.fillStyle = '#0b0d10'; c.fillRect(0, 0, 320, 240); c.save(); c.translate(160, 122); c.scale(98, -98); c.fillStyle = '#8b939a'; c.beginPath(); c.ellipse(0, 0, 1.5, 1.08, 0, 0, 7); c.fill(); c.fillStyle = '#b7bec4'; c.beginPath(); c.ellipse(0, -.05, 1.34, .93, 0, 0, 7); c.fill();
     for (const s of [1, -1]) { c.beginPath(); tepi(s, -H + (pilih + .4) * h).forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fillStyle = '#14171b'; c.fill(); c.strokeStyle = '#e6eaed'; c.lineWidth = .02; c.stroke(); } c.fillStyle = '#f4f6f7'; c.beginPath(); c.arc(0, -.86, .15, 0, 7); c.fill(); c.restore();
   }
-  masukan.oninput = () => { pilih = +masukan.value - 1; q('b').textContent = pilih + 1; t = 99; lukis(); }; q('[data-ulang]').onclick = () => { t = 0; }; lukis();
+  masukan.oninput = () => { bunyi('irisan', { kuat: .5, laju: .8 + masukan.value * .03 }); pilih = +masukan.value - 1; q('b').textContent = pilih + 1; t = 99; lukis(); }; q('[data-ulang]').onclick = () => { t = 0; }; lukis();
   return Object.assign(d, { masuk() { if (t < 99) t = 0; }, tiap(dt) {
-    t += dt; const maju = (t - .5) / .15, sibuk = maju < N;
+    t += dt; const maju = (t - .5) / .15, sibuk = maju < N, lapis = jepit(Math.floor(maju), 0, N); if (sibuk && t > .3) dengung('pindai', .3, .9 + lapis * .02); if (lapis > jadi) bunyi(lapis === N ? 'pasang' : 'irisan', { kuat: lapis === N ? .5 : .35, laju: .8 + lapis * .03 }); jadi = lapis;
     iris.forEach((g, k) => { const p = halus(jepit(maju - k, 0, 1)), u = g.userData; g.visible = p > 0; g.scale.setScalar(Math.max(.01, p)); g.position.z = Z0 * p + (Z0 - H + k * h) * (1 - p); const ya = !sibuk && k === pilih; u.keluar = campur(u.keluar, ya ? 1 : 0, .12); g.position.y = -u.keluar * 1.15; u.m.color.lerp(new T.Color(ya ? W.kuning : W.merahmuda), .15); });
     const z = Z0 - H + jepit(maju, 0, N) * h; pindai.visible = sibuk && t > .3; pindai.position.z = z; sorot.forEach(o => { o.visible = pindai.visible; o.position.z = z; });
   } });

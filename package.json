@@ -1,7 +1,7 @@
 {
   "name": "portofolio",
   "private": true,
-  "scripts": { "build": "esbuild src/main.js --bundle --minify --format=iife --outfile=hidup.js" },
+  "scripts": { "build": "esbuild hidup=src/main.js rekaman=src/rekaman.js --bundle --minify --format=iife --loader:.mp3=binary --outdir=." },
   "dependencies": { "three": "0.188.0" },
   "devDependencies": { "esbuild": "0.28.2" }
 }
