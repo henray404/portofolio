@@ -1,0 +1,62 @@
+{
+ "capit": [
+  0.6355,
+  0.4455
+ ],
+ "kaki_belakang_kanan": [
+  0.3083,
+  0.6872
+ ],
+ "kaki_belakang_kiri": [
+  0.5613,
+  0.5954
+ ],
+ "kaki_depan_kanan": [
+  0.4344,
+  0.8011
+ ],
+ "kaki_depan_kiri": [
+  0.6853,
+  0.6993
+ ],
+ "komputer": [
+  0.4995,
+  0.4753
+ ],
+ "lengan": [
+  0.5569,
+  0.5
+ ],
+ "lengan_senjata": [
+  0.3969,
+  0.4325
+ ],
+ "lidar": [
+  0.6171,
+  0.7784
+ ],
+ "rangka": [
+  0.4985,
+  0.6505
+ ],
+ "rangka_atas": [
+  0.4834,
+  0.2255
+ ],
+ "swerve_belakang_kanan": [
+  0.34,
+  0.6059
+ ],
+ "swerve_belakang_kiri": [
+  0.5727,
+  0.5257
+ ],
+ "swerve_depan_kanan": [
+  0.4193,
+  0.6617
+ ],
+ "swerve_depan_kiri": [
+  0.6562,
+  0.5748
+ ]
+}

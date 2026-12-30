@@ -1,0 +1,7 @@
+node_modules/
+draf*.pdf
+gambar/pratinjau/
+__pycache__/
+gambar/*.png
+gambar/lembar.jpg
+.DS_Store
